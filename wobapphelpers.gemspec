@@ -21,7 +21,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency "rails", ">= 6.1"
   s.add_runtime_dependency "responders"
 
-  s.add_development_dependency 'sprockets-rails'
+  s.add_development_dependency 'propshaft'
   s.add_development_dependency "sqlite3"
   s.add_development_dependency "selenium-webdriver"
   s.add_development_dependency "capybara"
