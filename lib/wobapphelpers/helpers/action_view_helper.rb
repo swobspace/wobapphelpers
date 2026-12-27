@@ -19,8 +19,9 @@ module Wobapphelpers
         mypoly, obj = get_parts(poly)
         if _can?(:create, obj)
           options.symbolize_keys!
+          params = extract_params(options)
           link_to title(obj, :new),
-            new_polymorphic_path(mypoly),
+            new_polymorphic_path(mypoly, params),
               default_options(obj, :new).merge(options)
         end
       end
@@ -29,7 +30,8 @@ module Wobapphelpers
         mypoly, obj = get_parts(poly)
         if _can?(:read, obj)
           options.symbolize_keys!
-          link_to icon_show, polymorphic_path(mypoly),
+          params = extract_params(options)
+          link_to icon_show, polymorphic_path(mypoly, params),
             default_options(obj, :show).merge(options)
         end
       end
@@ -38,7 +40,8 @@ module Wobapphelpers
         mypoly, obj = get_parts(poly)
         if _can?(:edit, obj)
           options.symbolize_keys!
-          link_to icon_edit, edit_polymorphic_path(mypoly),
+          params = extract_params(options)
+          link_to icon_edit, edit_polymorphic_path(mypoly, params),
             default_options(obj, :edit).merge(options)
         end
       end
@@ -47,10 +50,11 @@ module Wobapphelpers
         mypoly, obj = get_parts(poly)
         if _can?(:destroy, obj)
           options.symbolize_keys!
+          params = extract_params(options)
           options = delete_link_defaults.merge(options)
           options[:title] ||= title(obj, :destroy)
           options[:data][:turbo_confirm] ||= confirm_message(obj)
-          link_to icon_delete, mypoly, options
+          link_to icon_delete, polymorphic_path(mypoly, params), options
         end
       end
 
@@ -58,13 +62,14 @@ module Wobapphelpers
         mypoly, obj = get_parts(poly)
         if _can?(:destroy, obj)
           options.symbolize_keys!
+          params = extract_params(options)
           options = delete_button_defaults.merge(options)
           options[:title] ||= title(obj, :destroy)
           if options[:form].blank?
             options[:form] = Hash.new
           end
           options[:form][:'data-turbo-confirm'] ||= confirm_message(obj)
-          button_to mypoly, options do
+          button_to polymorphic_path(mypoly, params), options do
             icon_delete
           end
         end
@@ -124,6 +129,13 @@ module Wobapphelpers
       end
 
       private
+
+      # Query parameters for the generated path, e.g.
+      # new_link(Model, params: {date: '2017-01-01'}).
+      # They belong in the URL, not in the link's HTML options.
+      def extract_params(options)
+        options.delete(:params) || {}
+      end
 
       #
       # returns poly, object
