@@ -18,9 +18,9 @@ module Wobapphelpers
       def new_link(poly, options = {})
         mypoly, obj = get_parts(poly)
         if _can?(:create, obj)
-          options.symbolize_keys!
+          options = options.symbolize_keys
           link_to title(obj, :new),
-            new_polymorphic_path(mypoly),
+            new_polymorphic_path(mypoly, params: options.delete(:params) || {}),
               default_options(obj, :new).merge(options)
         end
       end
@@ -28,8 +28,9 @@ module Wobapphelpers
       def show_link(poly, options = {})
         mypoly, obj = get_parts(poly)
         if _can?(:read, obj)
-          options.symbolize_keys!
-          link_to icon_show, polymorphic_path(mypoly),
+          options = options.symbolize_keys
+          link_to icon_show,
+            polymorphic_path(mypoly, params: options.delete(:params) || {}),
             default_options(obj, :show).merge(options)
         end
       end
@@ -37,8 +38,9 @@ module Wobapphelpers
       def edit_link(poly, options = {})
         mypoly, obj = get_parts(poly)
         if _can?(:edit, obj)
-          options.symbolize_keys!
-          link_to icon_edit, edit_polymorphic_path(mypoly),
+          options = options.symbolize_keys
+          link_to icon_edit,
+            edit_polymorphic_path(mypoly, params: options.delete(:params) || {}),
             default_options(obj, :edit).merge(options)
         end
       end
@@ -46,11 +48,13 @@ module Wobapphelpers
       def delete_link(poly, options = {})
         mypoly, obj = get_parts(poly)
         if _can?(:destroy, obj)
-          options.symbolize_keys!
-          options = delete_link_defaults.merge(options)
+          options = delete_link_defaults.merge(options.symbolize_keys)
+          params = options.delete(:params)
+          destination = params ? polymorphic_path(mypoly, params: params) : mypoly
           options[:title] ||= title(obj, :destroy)
+          options[:data] = options[:data].dup
           options[:data][:turbo_confirm] ||= confirm_message(obj)
-          link_to icon_delete, mypoly, options
+          link_to icon_delete, destination, options
         end
       end
 
